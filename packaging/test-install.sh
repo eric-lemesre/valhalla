@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs the built packages in a clean container and routes on a tile extract.
 # Usage: packaging/test-install.sh debian-13|ubuntu-24.04|fedora-45|rocky-9 <tiles.tar> [packages dir]
+# A packages dir made by sign.sh is installed as a repository, checking its signatures.
 set -o errexit -o pipefail -o nounset
 
 dist=${1:?distribution}
@@ -19,10 +20,27 @@ esac
 docker run --rm -v "$pkgs:/pkgs:ro" -v "$tiles:/data/tiles.tar:ro" "$base" bash -c '
 set -o errexit -o pipefail
 if command -v apt-get >/dev/null; then
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /pkgs/*.deb >/dev/null
+  if [ -f /pkgs/InRelease ]; then
+    apt-get update -qq && apt-get install -y -qq --no-install-recommends gpg >/dev/null
+    gpg --dearmor -o /usr/share/keyrings/valhalla-packaging.gpg /pkgs/valhalla-packaging.asc
+    echo "deb [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
+      > /etc/apt/sources.list.d/valhalla.list
+    apt-get update -qq
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends valhalla-bin >/dev/null
+    echo "installed from the signed repository"
+  else
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /pkgs/*.deb >/dev/null
+  fi
 else
   if grep -q "^ID=\"\?rocky" /etc/os-release; then dnf install -y -q epel-release >/dev/null; fi
-  dnf install -y -q --nogpgcheck /pkgs/*.rpm >/dev/null
+  if [ -d /pkgs/repodata ]; then
+    printf "[valhalla]\nname=valhalla\nbaseurl=file:///pkgs\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///pkgs/valhalla-packaging.asc\n" \
+      > /etc/yum.repos.d/valhalla.repo
+    dnf install -y -q valhalla >/dev/null
+    echo "installed from the signed repository"
+  else
+    dnf install -y -q --nogpgcheck /pkgs/*.rpm >/dev/null
+  fi
 fi
 for tool in valhalla_build_config valhalla_build_elevation valhalla_build_extract; do
   echo "$tool: $(head -c 4 "$(command -v $tool)" | tr -dc "[:print:]") $($tool --help >/dev/null && echo help-ok)"
