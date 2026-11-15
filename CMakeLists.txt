@@ -516,7 +516,9 @@ set(CPACK_PACKAGE_VERSION_MAJOR ${VALHALLA_VERSION_MAJOR})
 set(CPACK_PACKAGE_VERSION_MINOR ${VALHALLA_VERSION_MINOR})
 set(CPACK_PACKAGE_VERSION_PATCH ${VALHALLA_VERSION_PATCH})
 set(CPACK_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}${CPACK_PACKAGE_VERSION_SUFFIX}")
-set(CPACK_PACKAGE_CONTACT "Team Valhalla <valhalla@mapzen.com>")
+if(NOT CPACK_PACKAGE_CONTACT)
+  set(CPACK_PACKAGE_CONTACT "Team Valhalla <valhalla@mapzen.com>")
+endif()
 set(CPACK_RESOURCE_FILE_LICENSE "${VALHALLA_SOURCE_DIR}/LICENSE.md")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "OpenStreetMap Routing API")
   set(CPACK_COMPONENT_PYTHON_DESCRIPTION "OpenStreetMap Routing Python Bindings
@@ -539,7 +541,12 @@ dynamic costing and a tiled data structure.")
   set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS ON)
   set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS_POLICY ">=")
 
-  set(CPACK_DEBIAN_SHARED_PACKAGE_NAME "libvalhalla0")
+  # named after the soname, as Debian policy wants for a shared library
+  set(deb_lib_package "libvalhalla${VALHALLA_VERSION_MAJOR}")
+  set(CPACK_DEBIAN_SHARED_PACKAGE_NAME "${deb_lib_package}")
+  # supersedes the libvalhalla0 package of older releases
+  set(CPACK_DEBIAN_SHARED_PACKAGE_BREAKS "libvalhalla0")
+  set(CPACK_DEBIAN_SHARED_PACKAGE_REPLACES "libvalhalla0")
   set(CPACK_DEBIAN_SHARED_PACKAGE_SECTION "contrib/libs")
   # an ldconfig trigger, instead of the ldconfig calls CPack writes by default
   set(CPACK_DEBIAN_SHARED_PACKAGE_CONTROL_EXTRA
@@ -547,17 +554,17 @@ dynamic costing and a tiled data structure.")
   set(CPACK_DEBIAN_SHARED_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 
   set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_NAME "libvalhalla-dev")
-  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION})")
+  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION})")
 
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_NAME "valhalla-bin")
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_SECTION "contrib/misc")
-  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION}), python3")
+  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION}), python3")
   # valhalla_build_timezones
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_RECOMMENDS "curl, spatialite-bin, unzip")
 
   set(CPACK_DEBIAN_PYTHON_PACKAGE_NAME "python-valhalla")
   set(CPACK_DEBIAN_PYTHON_PACKAGE_SECTION "python")
-  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION})")
+  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION})")
 
   if("${CMAKE_CXX_LIBRARY_ARCHITECTURE}" MATCHES "arm-linux-gnueabihf")
     set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE armhf)

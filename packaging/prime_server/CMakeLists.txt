@@ -21,7 +21,9 @@ install(DIRECTORY "${stage}/${libdir}/" DESTINATION "${libdir}" COMPONENT devel
 set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
 set(CPACK_PACKAGE_NAME "prime_server")
 set(CPACK_PACKAGE_VERSION "${PRIME_SERVER_VERSION}")
-set(CPACK_PACKAGE_CONTACT "Kevin Kreiser <kevinkreiser@gmail.com>")
+if(NOT CPACK_PACKAGE_CONTACT)
+  message(FATAL_ERROR "CPACK_PACKAGE_CONTACT must name the maintainer of these packages")
+endif()
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Non-blocking web server API for distributed computing")
 set(CPACK_COMPONENTS_ALL runtime devel)
 
