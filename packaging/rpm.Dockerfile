@@ -2,14 +2,16 @@ ARG BASE=fedora:45
 FROM ${BASE}
 
 # RHEL-like 9: geos, luajit, czmq, spatialite and libgeotiff come from EPEL, their -devel
-# dependencies from CRB, GCC 11 is too old for C++20, hence gcc-toolset-14; protobuf 3.14 lacks
+# dependencies from CRB, GCC 11 is too old for C++20, hence gcc-toolset-14 (and its annobin
+# plugin, which the distribution's build flags load); protobuf 3.14 lacks
 # the has_*() accessors and Boost 1.75 the geographic area strategy Valhalla uses, hence a static
 # protobuf and Boost headers below
 RUN if grep -q '^ID="\?fedora' /etc/os-release; then \
       dnf install -y boost-devel gcc gcc-c++ protobuf-compiler protobuf-devel; \
     else \
       dnf install -y dnf-plugins-core epel-release && dnf config-manager --set-enabled crb && \
-      dnf install -y gcc-toolset-14-gcc gcc-toolset-14-gcc-c++ gcc-toolset-14-libquadmath-devel; \
+      dnf install -y gcc-toolset-14-gcc gcc-toolset-14-gcc-c++ gcc-toolset-14-libquadmath-devel \
+        gcc-toolset-14-annobin-plugin-gcc; \
     fi \
   && dnf install -y \
     cmake file git help2man ninja-build pkgconf python3 rpm-build \

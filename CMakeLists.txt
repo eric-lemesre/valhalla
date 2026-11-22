@@ -540,6 +540,10 @@ if(${CPACK_GENERATOR} MATCHES "^DEB$")
 dynamic costing and a tiled data structure.")
   set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS ON)
   set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS_POLICY ">=")
+  if(NOT CPACK_DEBIAN_PACKAGE_RELEASE)
+    set(CPACK_DEBIAN_PACKAGE_RELEASE 1)
+  endif()
+  set(deb_version "${CPACK_PACKAGE_VERSION}-${CPACK_DEBIAN_PACKAGE_RELEASE}")
 
   # named after the soname, as Debian policy wants for a shared library
   set(deb_lib_package "libvalhalla${VALHALLA_VERSION_MAJOR}")
@@ -554,38 +558,37 @@ dynamic costing and a tiled data structure.")
   set(CPACK_DEBIAN_SHARED_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 
   set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_NAME "libvalhalla-dev")
-  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION})")
+  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version})")
 
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_NAME "valhalla-bin")
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_SECTION "contrib/misc")
-  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION}), python3")
+  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version}), python3")
   # valhalla_build_timezones
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_RECOMMENDS "curl, spatialite-bin, unzip")
 
   set(CPACK_DEBIAN_PYTHON_PACKAGE_NAME "python-valhalla")
   set(CPACK_DEBIAN_PYTHON_PACKAGE_SECTION "python")
-  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "${deb_lib_package} (= ${CPACK_PACKAGE_VERSION})")
+  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version})")
 
   if("${CMAKE_CXX_LIBRARY_ARCHITECTURE}" MATCHES "arm-linux-gnueabihf")
     set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE armhf)
   endif()
 
-  # Debian policy wants a copyright file and a changelog (named as for a native package, the
-  # version having no Debian revision) in every package's doc directory
+  # Debian policy wants a copyright file and a changelog.Debian in every package's doc directory
   string(TIMESTAMP deb_changelog_date "%a, %d %b %Y %H:%M:%S +0000" UTC)
   foreach(component shared runtime development python)
     string(TOUPPER ${component} component_upper)
     set(deb_package ${CPACK_DEBIAN_${component_upper}_PACKAGE_NAME})
     set(deb_doc_dir ${CMAKE_BINARY_DIR}/debian-doc/${deb_package})
-    file(WRITE ${deb_doc_dir}/changelog
-      "${deb_package} (${CPACK_PACKAGE_VERSION}) unstable; urgency=medium\n\n"
-      "  * Valhalla ${CPACK_PACKAGE_VERSION}, see /usr/share/doc/valhalla/CHANGELOG.md.\n\n"
+    file(WRITE ${deb_doc_dir}/changelog.Debian
+      "${deb_package} (${deb_version}) unstable; urgency=medium\n\n"
+      "  * Valhalla ${CPACK_PACKAGE_VERSION}.\n\n"
       " -- ${CPACK_PACKAGE_CONTACT}  ${deb_changelog_date}\n")
-    execute_process(COMMAND gzip -9nf ${deb_doc_dir}/changelog RESULT_VARIABLE gzip_result)
+    execute_process(COMMAND gzip -9nf ${deb_doc_dir}/changelog.Debian RESULT_VARIABLE gzip_result)
     if(NOT gzip_result EQUAL 0)
-      message(FATAL_ERROR "gzip failed on ${deb_doc_dir}/changelog")
+      message(FATAL_ERROR "gzip failed on ${deb_doc_dir}/changelog.Debian")
     endif()
-    install(FILES ${deb_doc_dir}/changelog.gz
+    install(FILES ${deb_doc_dir}/changelog.Debian.gz
       DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/${deb_package}" COMPONENT ${component})
     install(FILES COPYING RENAME copyright
       DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/${deb_package}" COMPONENT ${component})

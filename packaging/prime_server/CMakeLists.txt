@@ -33,6 +33,10 @@ set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/kevinkreiser/prime_server"
 set(CPACK_DEBIAN_PACKAGE_SECTION "libs")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "An HTTP server and a pipeline of workers communicating over ZeroMQ,
 as used by the Valhalla routing services.")
+if(NOT CPACK_DEBIAN_PACKAGE_RELEASE)
+  set(CPACK_DEBIAN_PACKAGE_RELEASE 1)
+endif()
+set(deb_version "${PRIME_SERVER_VERSION}-${CPACK_DEBIAN_PACKAGE_RELEASE}")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_NAME "libprime-server0")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # lets dpkg-shlibdeps resolve libvalhalla's dependency on libprime_server
@@ -44,7 +48,7 @@ set(CPACK_DEBIAN_RUNTIME_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 set(CPACK_DEBIAN_DEVEL_PACKAGE_NAME "libprime-server-dev")
 set(CPACK_DEBIAN_DEVEL_PACKAGE_SECTION "libdevel")
 set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS
-  "libprime-server0 (= ${PRIME_SERVER_VERSION}), libczmq-dev, libcurl4-openssl-dev | libcurl-dev, libzmq3-dev")
+  "libprime-server0 (= ${deb_version}), libczmq-dev, libcurl4-openssl-dev | libcurl-dev, libzmq3-dev")
 
 set(CPACK_RPM_COMPONENT_INSTALL ON)
 set(CPACK_RPM_FILE_NAME "RPM-DEFAULT")
@@ -56,23 +60,22 @@ set(CPACK_RPM_RUNTIME_PACKAGE_NAME "prime_server")
 set(CPACK_RPM_DEVEL_PACKAGE_NAME "prime_server-devel")
 set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "prime_server = ${PRIME_SERVER_VERSION}")
 
-# Debian policy wants a copyright file and a changelog (named as for a native package, the version
-# having no Debian revision) in every package's doc directory
+# Debian policy wants a copyright file and a changelog.Debian in every package's doc directory
 if(CPACK_GENERATOR STREQUAL "DEB")
   string(TIMESTAMP deb_changelog_date "%a, %d %b %Y %H:%M:%S +0000" UTC)
   foreach(component runtime devel)
     string(TOUPPER ${component} component_upper)
     set(deb_package ${CPACK_DEBIAN_${component_upper}_PACKAGE_NAME})
     set(deb_doc_dir "${CMAKE_BINARY_DIR}/debian-doc/${deb_package}")
-    file(WRITE "${deb_doc_dir}/changelog"
-      "${deb_package} (${PRIME_SERVER_VERSION}) unstable; urgency=medium\n\n"
+    file(WRITE "${deb_doc_dir}/changelog.Debian"
+      "${deb_package} (${deb_version}) unstable; urgency=medium\n\n"
       "  * prime_server ${PRIME_SERVER_VERSION}.\n\n"
       " -- ${CPACK_PACKAGE_CONTACT}  ${deb_changelog_date}\n")
-    execute_process(COMMAND gzip -9nf "${deb_doc_dir}/changelog" RESULT_VARIABLE gzip_result)
+    execute_process(COMMAND gzip -9nf "${deb_doc_dir}/changelog.Debian" RESULT_VARIABLE gzip_result)
     if(NOT gzip_result EQUAL 0)
-      message(FATAL_ERROR "gzip failed on ${deb_doc_dir}/changelog")
+      message(FATAL_ERROR "gzip failed on ${deb_doc_dir}/changelog.Debian")
     endif()
-    install(FILES "${deb_doc_dir}/changelog.gz" DESTINATION "share/doc/${deb_package}"
+    install(FILES "${deb_doc_dir}/changelog.Debian.gz" DESTINATION "share/doc/${deb_package}"
       COMPONENT ${component})
     install(FILES "${license}" RENAME copyright DESTINATION "share/doc/${deb_package}"
       COMPONENT ${component})
