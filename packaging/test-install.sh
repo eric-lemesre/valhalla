@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs the built packages in a clean container and routes on a tile extract.
 # Usage: packaging/test-install.sh debian-13|ubuntu-24.04|fedora-45|rocky-9 <tiles.tar> [packages dir]
-# A packages dir made by sign.sh is installed as a repository, checking its signatures.
+# A signed repository (InRelease or repodata/, with its key in cle-publique.asc) is installed
+# as a repository, checking its signatures.
 set -o errexit -o pipefail -o nounset
 
 dist=${1:?distribution}
@@ -22,7 +23,7 @@ set -o errexit -o pipefail
 if command -v apt-get >/dev/null; then
   if [ -f /pkgs/InRelease ]; then
     apt-get update -qq && apt-get install -y -qq --no-install-recommends gpg >/dev/null
-    gpg --dearmor -o /usr/share/keyrings/valhalla-packaging.gpg /pkgs/valhalla-packaging.asc
+    gpg --dearmor -o /usr/share/keyrings/valhalla-packaging.gpg /pkgs/cle-publique.asc
     echo "deb [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
       > /etc/apt/sources.list.d/valhalla.list
     apt-get update -qq
@@ -34,7 +35,7 @@ if command -v apt-get >/dev/null; then
 else
   if grep -q "^ID=\"\?rocky" /etc/os-release; then dnf install -y -q epel-release >/dev/null; fi
   if [ -d /pkgs/repodata ]; then
-    printf "[valhalla]\nname=valhalla\nbaseurl=file:///pkgs\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///pkgs/valhalla-packaging.asc\n" \
+    printf "[valhalla]\nname=valhalla\nbaseurl=file:///pkgs\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///pkgs/cle-publique.asc\n" \
       > /etc/yum.repos.d/valhalla.repo
     dnf install -y -q valhalla >/dev/null
     echo "installed from the signed repository"
