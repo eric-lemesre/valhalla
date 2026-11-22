@@ -1,0 +1,3 @@
+# upstream's public config.h defines PACKAGE, PACKAGE_NAME and the like; renaming them is
+# upstream's call
+libvalhalla-dev: package-name-defined-in-config-h usr/include/valhalla/config.h

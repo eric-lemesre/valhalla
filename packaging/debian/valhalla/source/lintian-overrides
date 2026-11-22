@@ -1,0 +1,3 @@
+# rapidjson's license.txt still describes bin/jsonchecker, which the orig tarball leaves out
+# (Files-Excluded in debian/copyright)
+valhalla source: license-problem-json-evil [third_party/rapidjson/license.txt]

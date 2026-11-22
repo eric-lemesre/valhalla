@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=OFF -DENABLE_WERROR=OFF
+
+override_dh_makeshlibs:
+	dh_makeshlibs -V
+
+# the tests are disabled (ENABLE_TESTS=OFF), there is no test target
+override_dh_auto_test:

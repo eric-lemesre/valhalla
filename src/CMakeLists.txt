@@ -226,17 +226,7 @@ install(TARGETS valhalla
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT development)
 
 if(BUILD_SHARED_LIBS)
-  set(upstream_changelog ${VALHALLA_SOURCE_DIR}/CHANGELOG.md)
-  if(CPACK_GENERATOR STREQUAL "DEB")
-    # Debian policy names the upstream changelog changelog.gz
-    set(upstream_changelog ${CMAKE_CURRENT_BINARY_DIR}/changelog.gz)
-    execute_process(COMMAND gzip -9nc ${VALHALLA_SOURCE_DIR}/CHANGELOG.md
-      OUTPUT_FILE ${upstream_changelog} RESULT_VARIABLE gzip_result)
-    if(NOT gzip_result EQUAL 0)
-      message(FATAL_ERROR "gzip failed on CHANGELOG.md")
-    endif()
-  endif()
-  install(FILES ${VALHALLA_SOURCE_DIR}/COPYING ${upstream_changelog}
+  install(FILES ${VALHALLA_SOURCE_DIR}/COPYING ${VALHALLA_SOURCE_DIR}/CHANGELOG.md
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/libvalhalla${VALHALLA_VERSION_MAJOR}"
     COMPONENT shared)
 

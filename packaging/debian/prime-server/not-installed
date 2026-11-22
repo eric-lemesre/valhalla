@@ -1,0 +1,2 @@
+# the daemons are examples and test tools, Valhalla only needs the library
+usr/bin/prime_*

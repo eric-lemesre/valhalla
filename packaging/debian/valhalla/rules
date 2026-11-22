@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=ON \
+		-DENABLE_CCACHE=OFF \
+		-DENABLE_MAN_PAGES=ON \
+		-DENABLE_PYTHON_BINDINGS=OFF \
+		-DENABLE_SINGLE_FILES_WERROR=OFF \
+		-DENABLE_TESTS=OFF
+
+override_dh_installchangelogs:
+	dh_installchangelogs CHANGELOG.md
+
+override_dh_makeshlibs:
+	dh_makeshlibs -V
+
+# the tests are disabled: they need submodules and data left out of the orig tarball
+override_dh_auto_test:

@@ -1,0 +1,4 @@
+usr/include
+usr/lib/*/cmake
+usr/lib/*/libprime_server.so
+usr/lib/*/pkgconfig

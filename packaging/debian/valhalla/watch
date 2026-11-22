@@ -1,0 +1,4 @@
+version=4
+# the packages are snapshots of a fork: this reports the upstream releases they follow
+opts="mode=git, pgpmode=none, dversionmangle=s/\+(git|ds).*//" \
+  https://github.com/valhalla/valhalla.git refs/tags/@ANY_VERSION@

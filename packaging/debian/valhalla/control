@@ -1,0 +1,85 @@
+Source: valhalla
+Section: science
+Priority: optional
+Maintainer: @PACKAGER@
+Build-Depends:
+ cmake,
+ debhelper-compat (= 13),
+ help2man,
+ libboost-dev,
+ libcurl4-openssl-dev,
+ libczmq-dev,
+ libexpat1-dev,
+ libgeos-dev,
+ libgeotiff-dev,
+ libluajit-5.1-dev,
+ liblz4-dev,
+ libprime-server-dev,
+ libprotobuf-dev,
+ libspatialite-dev,
+ libsqlite3-dev,
+ libssl-dev,
+ libtiff-dev,
+ libzmq3-dev,
+ ninja-build,
+ pkgconf,
+ protobuf-compiler,
+ python3,
+ zlib1g-dev,
+Standards-Version: 4.7.2
+Homepage: https://github.com/valhalla/valhalla
+Rules-Requires-Root: no
+
+Package: libvalhalla3
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvalhalla0,
+Replaces:
+ libvalhalla0,
+Description: routing engine for OpenStreetMap data - library
+ Valhalla computes turn-by-turn routes, time-distance matrices,
+ isochrones, map matching, elevation queries and optimized routes on
+ OpenStreetMap data, with costs computed at query time on a tiled graph.
+ .
+ This package contains the shared library.
+
+Package: libvalhalla-dev
+Section: libdevel
+Architecture: any
+Depends:
+ libboost-dev,
+ libprime-server-dev,
+ libprotobuf-dev,
+ libvalhalla3 (= ${binary:Version}),
+ zlib1g-dev,
+ ${misc:Depends},
+Description: routing engine for OpenStreetMap data - development files
+ Valhalla computes turn-by-turn routes, time-distance matrices,
+ isochrones, map matching, elevation queries and optimized routes on
+ OpenStreetMap data, with costs computed at query time on a tiled graph.
+ .
+ This package contains the headers and the pkg-config file.
+
+Package: valhalla-bin
+Architecture: any
+Depends:
+ libvalhalla3 (= ${binary:Version}),
+ python3,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ curl,
+ spatialite-bin,
+ unzip,
+Description: routing engine for OpenStreetMap data - tools and services
+ Valhalla computes turn-by-turn routes, time-distance matrices,
+ isochrones, map matching, elevation queries and optimized routes on
+ OpenStreetMap data, with costs computed at query time on a tiled graph.
+ .
+ This package contains the HTTP service, the workers and the tools that
+ build routing tiles, admin and time zone databases from OpenStreetMap data.

@@ -533,66 +533,24 @@ if(${CPACK_GENERATOR} MATCHES "^DEB$")
   set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/valhalla/")
   set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
   set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-  # the binaries need libvalhalla from the shared component, found in the build tree
-  set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS_PRIVATE_DIRS "${CMAKE_BINARY_DIR}/src")
 
-  set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "A set of routing APIs designed around OSM map data using
-dynamic costing and a tiled data structure.")
-  set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS ON)
-  set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS_POLICY ">=")
-  if(NOT CPACK_DEBIAN_PACKAGE_RELEASE)
-    set(CPACK_DEBIAN_PACKAGE_RELEASE 1)
-  endif()
-  set(deb_version "${CPACK_PACKAGE_VERSION}-${CPACK_DEBIAN_PACKAGE_RELEASE}")
-
-  # named after the soname, as Debian policy wants for a shared library
-  set(deb_lib_package "libvalhalla${VALHALLA_VERSION_MAJOR}")
-  set(CPACK_DEBIAN_SHARED_PACKAGE_NAME "${deb_lib_package}")
-  # supersedes the libvalhalla0 package of older releases
-  set(CPACK_DEBIAN_SHARED_PACKAGE_BREAKS "libvalhalla0")
-  set(CPACK_DEBIAN_SHARED_PACKAGE_REPLACES "libvalhalla0")
+  set(CPACK_DEBIAN_SHARED_PACKAGE_NAME "libvalhalla0")
   set(CPACK_DEBIAN_SHARED_PACKAGE_SECTION "contrib/libs")
-  # an ldconfig trigger, instead of the ldconfig calls CPack writes by default
-  set(CPACK_DEBIAN_SHARED_PACKAGE_CONTROL_EXTRA
-    "${VALHALLA_SOURCE_DIR}/cmake/debian/triggers;${VALHALLA_SOURCE_DIR}/cmake/debian/postinst;${VALHALLA_SOURCE_DIR}/cmake/debian/postrm")
-  set(CPACK_DEBIAN_SHARED_PACKAGE_CONTROL_STRICT_PERMISSION ON)
 
   set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_NAME "libvalhalla-dev")
-  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version})")
+  set(CPACK_DEBIAN_DEVELOPMENT_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION})")
 
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_NAME "valhalla-bin")
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_SECTION "contrib/misc")
-  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version}), python3")
-  # valhalla_build_timezones
-  set(CPACK_DEBIAN_RUNTIME_PACKAGE_RECOMMENDS "curl, spatialite-bin, unzip")
+  set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION})")
 
   set(CPACK_DEBIAN_PYTHON_PACKAGE_NAME "python-valhalla")
   set(CPACK_DEBIAN_PYTHON_PACKAGE_SECTION "python")
-  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "${deb_lib_package} (= ${deb_version})")
+  set(CPACK_DEBIAN_PYTHON_PACKAGE_DEPENDS "libvalhalla0 (= ${CPACK_PACKAGE_VERSION})")
 
   if("${CMAKE_CXX_LIBRARY_ARCHITECTURE}" MATCHES "arm-linux-gnueabihf")
     set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE armhf)
   endif()
-
-  # Debian policy wants a copyright file and a changelog.Debian in every package's doc directory
-  string(TIMESTAMP deb_changelog_date "%a, %d %b %Y %H:%M:%S +0000" UTC)
-  foreach(component shared runtime development python)
-    string(TOUPPER ${component} component_upper)
-    set(deb_package ${CPACK_DEBIAN_${component_upper}_PACKAGE_NAME})
-    set(deb_doc_dir ${CMAKE_BINARY_DIR}/debian-doc/${deb_package})
-    file(WRITE ${deb_doc_dir}/changelog.Debian
-      "${deb_package} (${deb_version}) unstable; urgency=medium\n\n"
-      "  * Valhalla ${CPACK_PACKAGE_VERSION}.\n\n"
-      " -- ${CPACK_PACKAGE_CONTACT}  ${deb_changelog_date}\n")
-    execute_process(COMMAND gzip -9nf ${deb_doc_dir}/changelog.Debian RESULT_VARIABLE gzip_result)
-    if(NOT gzip_result EQUAL 0)
-      message(FATAL_ERROR "gzip failed on ${deb_doc_dir}/changelog.Debian")
-    endif()
-    install(FILES ${deb_doc_dir}/changelog.Debian.gz
-      DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/${deb_package}" COMPONENT ${component})
-    install(FILES COPYING RENAME copyright
-      DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/${deb_package}" COMPONENT ${component})
-  endforeach()
 
   message(STATUS "Configured deb packages of ${CMAKE_CXX_LIBRARY_ARCHITECTURE} build for ${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}")
 endif()

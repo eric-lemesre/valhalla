@@ -1,0 +1,5 @@
+# upstream's copies of COPYING, CHANGELOG.md and README.md: debian/copyright and
+# dh_installchangelogs take their place
+usr/share/doc/libvalhalla-dev/*
+usr/share/doc/libvalhalla3/*
+usr/share/doc/valhalla/*

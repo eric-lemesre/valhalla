@@ -24,11 +24,13 @@ if command -v apt-get >/dev/null; then
   if [ -f /pkgs/InRelease ]; then
     apt-get update -qq && apt-get install -y -qq --no-install-recommends gpg >/dev/null
     gpg --dearmor -o /usr/share/keyrings/valhalla-packaging.gpg /pkgs/cle-publique.asc
-    echo "deb [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
+    printf "%s\n" "deb [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
+      "deb-src [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
       > /etc/apt/sources.list.d/valhalla.list
     apt-get update -qq
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends valhalla-bin >/dev/null
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends valhalla-bin dpkg-dev >/dev/null
     echo "installed from the signed repository"
+    (cd /tmp && apt-get source -qq valhalla >/dev/null && echo "source: $(ls -d /tmp/valhalla-*/)")
   else
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /pkgs/*.deb >/dev/null
   fi
