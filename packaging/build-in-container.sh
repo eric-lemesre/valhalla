@@ -11,7 +11,7 @@ gen=${1:?DEB or RPM}
 packager=${PACKAGER:?maintainer of the packages, "Name <email>"}
 release=${RELEASE:-1}
 snapshot=${SNAPSHOT:-}
-prime_server_version=0.12.0
+prime_server_version=0.13.1
 
 git clone --quiet --depth 1 --branch "$prime_server_version" --recurse-submodules \
   --shallow-submodules https://github.com/kevinkreiser/prime_server /build/prime_server

@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: prime_server
 Upstream-Contact: Kevin Kreiser <kevinkreiser@gmail.com>
 Source: https://github.com/kevinkreiser/prime_server
-Comment: The orig tarball is the 0.12.0 tag with its submodules, src/logging and
+Comment: The orig tarball is the release tag with its submodules, src/logging and
  test/testing, both gists of the same author.
 
 Files: *
