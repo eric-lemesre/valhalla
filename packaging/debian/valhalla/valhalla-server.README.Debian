@@ -1,0 +1,42 @@
+valhalla-server for Debian
+==========================
+
+The systemd service valhalla runs valhalla_service with
+/etc/valhalla/valhalla.json, as the system user _valhalla. It listens on
+127.0.0.1:8002: put a reverse proxy in front of it to serve it to others.
+
+Data
+----
+
+The configuration reads its data from /var/lib/valhalla:
+
+  valhalla_tiles.tar   tile extract (valhalla_build_extract), or
+  tiles/               tile directory (valhalla_build_tiles)
+  admins.sqlite        valhalla_build_admins
+  timezones.sqlite     valhalla_build_timezones
+  elevation/           valhalla_build_elevation, optional
+
+The service only reads them: they need to be readable by _valhalla, they
+don't need to belong to it. It is skipped at boot as long as neither
+valhalla_tiles.tar nor tiles/ exists; once they are installed, start it with
+
+  systemctl start valhalla
+
+and restart it after replacing the tiles.
+
+Keeping the data elsewhere
+--------------------------
+
+Change the paths in /etc/valhalla/valhalla.json, and the condition the
+service checks with a drop-in (systemctl edit valhalla):
+
+  [Unit]
+  ConditionPathExists=
+  ConditionPathExists=/srv/valhalla/valhalla_tiles.tar
+
+The number of worker threads defaults to the number of CPUs; to set it,
+override ExecStart the same way:
+
+  [Service]
+  ExecStart=
+  ExecStart=/usr/bin/valhalla_service /etc/valhalla/valhalla.json 4

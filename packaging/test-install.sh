@@ -28,7 +28,7 @@ if command -v apt-get >/dev/null; then
       "deb-src [signed-by=/usr/share/keyrings/valhalla-packaging.gpg] file:/pkgs ./" \
       > /etc/apt/sources.list.d/valhalla.list
     apt-get update -qq
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends valhalla-bin dpkg-dev >/dev/null
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends valhalla-server dpkg-dev >/dev/null
     echo "installed from the signed repository"
     (cd /tmp && apt-get source -qq valhalla >/dev/null && echo "source: $(ls -d /tmp/valhalla-*/)")
   else

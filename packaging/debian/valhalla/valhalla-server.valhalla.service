@@ -1,0 +1,39 @@
+[Unit]
+Description=Valhalla routing service
+Documentation=man:valhalla_service(1) https://valhalla.github.io/valhalla/
+After=network.target
+# Skipped, not failed, until routing tiles are installed.
+ConditionPathExists=|/var/lib/valhalla/valhalla_tiles.tar
+ConditionPathExists=|/var/lib/valhalla/tiles
+
+[Service]
+User=_valhalla
+Group=_valhalla
+ExecStart=/usr/bin/valhalla_service /etc/valhalla/valhalla.json
+Restart=on-failure
+RestartSec=5
+# the workers talk through ipc:// sockets in /tmp
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+# AF_NETLINK: ZeroMQ lists the network interfaces
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

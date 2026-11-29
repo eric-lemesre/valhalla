@@ -15,6 +15,25 @@ override_dh_auto_configure:
 		-DENABLE_SINGLE_FILES_WERROR=OFF \
 		-DENABLE_TESTS=OFF
 
+# valhalla-server's configuration, its data in /var/lib/valhalla, the service on the loopback
+execute_after_dh_auto_install:
+	install -d debian/tmp/etc/valhalla
+	python3 scripts/valhalla_build_config \
+		--mjolnir-tile-dir /var/lib/valhalla/tiles \
+		--mjolnir-tile-extract /var/lib/valhalla/valhalla_tiles.tar \
+		--mjolnir-traffic-extract /var/lib/valhalla/traffic.tar \
+		--mjolnir-admin /var/lib/valhalla/admins.sqlite \
+		--mjolnir-timezone /var/lib/valhalla/timezones.sqlite \
+		--mjolnir-landmarks /var/lib/valhalla/landmarks.sqlite \
+		--mjolnir-transit-dir /var/lib/valhalla/transit \
+		--mjolnir-transit-feeds-dir /var/lib/valhalla/transit_feeds \
+		--additional-data-elevation /var/lib/valhalla/elevation/ \
+		--httpd-service-listen tcp://127.0.0.1:8002 \
+		> debian/tmp/etc/valhalla/valhalla.json
+
+override_dh_installsystemd:
+	dh_installsystemd --name=valhalla
+
 override_dh_installchangelogs:
 	dh_installchangelogs CHANGELOG.md
 
