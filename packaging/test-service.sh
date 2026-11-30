@@ -41,6 +41,7 @@ echo "with tiles: $(systemctl is-active valhalla), as $(ps -o user= -C valhalla_
 curl -fsS http://127.0.0.1:8002/route \
   --data "{\"locations\":[{\"lat\":48.0061,\"lon\":0.1996},{\"lat\":47.6997,\"lon\":-0.0758}],\"costing\":\"auto\"}" \
   | grep -o "\"summary\":{[^}]*}" | tail -1
+echo "extract load logged: $(journalctl -u valhalla -o cat | grep -c "Tile extract successfully loaded") time(s) for $(nproc) workers"
 systemctl restart valhalla
 sleep 3
 echo "after restart: $(systemctl is-active valhalla), $(systemctl show valhalla -p NRestarts)"
