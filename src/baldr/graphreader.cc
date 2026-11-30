@@ -11,8 +11,10 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <span>
 #include <string>
+#include <unordered_set>
 #include <utility>
 
 using namespace valhalla::midgard;
@@ -22,6 +24,14 @@ namespace {
 constexpr size_t DEFAULT_MAX_CACHE_SIZE = 1073741824; // 1 gig
 constexpr size_t AVERAGE_TILE_SIZE = 2097152;         // 2 megs
 constexpr size_t AVERAGE_MM_TILE_SIZE = 1024;         // 1k
+
+// A service's workers each load the same extract: report it once per process.
+bool first_load(const std::string& path, size_t tile_count) {
+  static std::mutex mutex;
+  static std::unordered_set<std::string> loaded;
+  std::lock_guard<std::mutex> lock(mutex);
+  return loaded.insert(path + '\0' + std::to_string(tile_count)).second;
+}
 
 // the codes curl --retry retries, plus 0 for no response
 bool is_retryable(long http_code) {
@@ -115,7 +125,7 @@ GraphReader::tile_extract_t::tile_extract_t(const boost::property_tree::ptree& p
         LOG_WARN("Tile extract contained no usable tiles");
         archive.reset();
       } // loaded ok but with possibly bad blocks
-      else {
+      else if (first_load(pt.get<std::string>("tile_extract"), tiles.size())) {
         LOG_INFO("Tile extract successfully loaded with tile count: {}", tiles.size());
         if (corrupt_blocks) {
           LOG_WARN("Tile extract had {} corrupt blocks", corrupt_blocks);
@@ -138,7 +148,7 @@ GraphReader::tile_extract_t::tile_extract_t(const boost::property_tree::ptree& p
         LOG_WARN("Traffic tile extract contained no usable tiles");
         traffic_archive.reset();
       } // loaded ok but with possibly bad blocks
-      else {
+      else if (first_load(pt.get<std::string>("traffic_extract"), traffic_tiles.size())) {
         LOG_INFO("Traffic tile extract successfully loaded with tile count: {}",
                  traffic_tiles.size());
         if (corrupt_blocks) {
