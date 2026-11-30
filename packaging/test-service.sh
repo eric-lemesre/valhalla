@@ -17,7 +17,7 @@ esac
 
 name=valhalla-service-test-$$
 trap 'docker rm -f "$name" >/dev/null 2>&1' EXIT
-docker run -d --name "$name" --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+docker run -d --name "$name" --privileged --cgroupns=private \
   --tmpfs /run --tmpfs /run/lock -v "$pkgs:/pkgs:ro" -v "$tiles:/data/tiles.tar:ro" "$base" \
   bash -c 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq systemd curl procps >/dev/null && exec /lib/systemd/systemd' \
   >/dev/null
