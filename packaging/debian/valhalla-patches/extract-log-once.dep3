@@ -1,0 +1,4 @@
+Description: Report a loaded tile extract once per process, not once per worker
+ valhalla_service gives each loki and thor worker its own GraphReader, which all load the same
+ extract: the service logged the same line once per worker at startup.
+Forwarded: no

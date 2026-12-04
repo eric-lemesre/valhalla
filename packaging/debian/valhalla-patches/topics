@@ -1,0 +1,26 @@
+# Sorts the changes of HEAD over its upstream base, outside packaging/, into the quilt patches of
+# the Debian source package (see make-patches.sh). One rule per line:
+#   <topic> <flavours> <path> [<regex>]
+# A hunk of <path> follows the rule whose regex matches one of its added or removed lines, or the
+# rule without a regex; it must follow exactly one rule. The hunks of a topic make the patch
+# <topic>.patch, with the DEP-3 header <topic>.dep3, in the series of each flavour listed
+# (upstream, lmsr, comma-separated), in the order of the topics below. Flavour "-" leaves the
+# hunks out of the Debian packages.
+
+man-pages          upstream,lmsr CMakeLists.txt                   ENABLE_MAN_PAGES|HELP2MAN|cxxopts_include_dir
+man-pages          upstream,lmsr cmake/ValhallaManPage.cmake
+man-pages          upstream,lmsr scripts/valhalla_build_timezones
+man-pages          upstream,lmsr src/valhalla_loki_worker.cc
+man-pages          upstream,lmsr src/valhalla_odin_worker.cc
+man-pages          upstream,lmsr src/valhalla_thor_worker.cc
+extract-log-once   lmsr          src/baldr/graphreader.cc
+fr-narrative       lmsr          locales/fr-FR.po
+fr-narrative       lmsr          locales/fr-FR.json
+
+# the RPMs, built by CPack from the branch itself
+rpm                -             CMakeLists.txt                   CPACK
+rpm                -             cmake/CPackConfig.cmake
+rpm                -             src/CMakeLists.txt
+rpm                -             scripts/valhalla_build_config
+# the spatialite tools only serve the tests: Debian build-depends on spatialite-bin instead
+spatialite         -             CMakeLists.txt                   SPATIALITE

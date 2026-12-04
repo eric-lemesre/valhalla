@@ -1,0 +1,5 @@
+Description: Generate the man pages of the installed programs with help2man
+ Debian wants a man page for every program it installs. The ENABLE_MAN_PAGES option runs
+ help2man on each installed program; the loki, odin and thor workers and
+ valhalla_build_timezones gain the --help and --version it reads.
+Forwarded: no

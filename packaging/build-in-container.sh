@@ -3,7 +3,8 @@
 # Usage: build-in-container.sh DEB|RPM (sources mounted read-only at /src)
 # $RELEASE: packaging revision; $SNAPSHOT: "<date>.<hash>" of a build off a release tag, if any.
 # DEB: Debian source packages built with dpkg-buildpackage, from packaging/debian/; Valhalla's
-# orig tarball, made by build.sh from the committed sources, is read from /out.
+# orig tarball, made by build.sh from the upstream base, is read from /out, its quilt patches from
+# /patches. $FLAVOUR (lmsr or upstream) marks the revision: 1+lmsr1~deb13, 1~deb13.
 # RPM: binary packages built with CPack.
 set -o errexit -o pipefail -o nounset
 
@@ -11,6 +12,7 @@ gen=${1:?DEB or RPM}
 packager=${PACKAGER:?maintainer of the packages, "Name <email>"}
 release=${RELEASE:-1}
 snapshot=${SNAPSHOT:-}
+flavour=${FLAVOUR:-lmsr}
 prime_server_version=0.13.1
 
 git clone --quiet --depth 1 --branch "$prime_server_version" --recurse-submodules \
@@ -19,6 +21,10 @@ git clone --quiet --depth 1 --branch "$prime_server_version" --recurse-submodule
 if [ "$gen" = DEB ]; then
   # shellcheck disable=SC1091
   codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+  # ~deb13, ~24.04: numbers keep the order of the releases, unlike their codenames
+  # shellcheck disable=SC1091
+  dist_suffix=$(. /etc/os-release && echo "~${ID/debian/deb}$VERSION_ID")
+  dist_suffix=${dist_suffix/ubuntu/}
 
   # <source dir> <version> <changelog entry>: writes debian/changelog, then builds the source
   # and binary packages next to the source dir
@@ -39,7 +45,7 @@ if [ "$gen" = DEB ]; then
     | xz -T0 > "/build/prime-server_$prime_server_version.orig.tar.xz"
   tar -xf "/build/prime-server_$prime_server_version.orig.tar.xz" -C /build
   cp -r /src/packaging/debian/prime-server "$prime_server_dir/debian"
-  deb_package "$prime_server_dir" "$prime_server_version-$release~$codename" \
+  deb_package "$prime_server_dir" "$prime_server_version-$release$dist_suffix" \
     "prime_server $prime_server_version."
   # Valhalla's build depends on it
   apt-get install -y -q /build/libprime-server0_*.deb /build/libprime-server-dev_*.deb >/dev/null
@@ -50,12 +56,18 @@ if [ "$gen" = DEB ]; then
   cp "$orig" /build/
   tar -xf "$orig" -C /build
   cp -r /src/packaging/debian/valhalla "/build/valhalla-$upstream/debian"
+  cp -r /patches "/build/valhalla-$upstream/debian/patches"
   if [ -n "$snapshot" ]; then
-    entry="Snapshot of the el-main branch at ${snapshot#*.}."
+    entry="Snapshot of Valhalla's master at ${snapshot#*.}"
   else
-    entry="Valhalla $upstream."
+    entry="Valhalla ${upstream%+ds}"
   fi
-  deb_package "/build/valhalla-$upstream" "$upstream-$release~$codename" "$entry"
+  revision=$release$dist_suffix
+  if [ "$flavour" = lmsr ]; then
+    revision=$release+lmsr1$dist_suffix
+    entry="$entry, patched for gis.lemesre.org"
+  fi
+  deb_package "/build/valhalla-$upstream" "$upstream-$revision" "$entry."
 
   # debug symbols come as -dbgsym .deb on Debian, as .ddeb on Ubuntu
   shopt -s nullglob

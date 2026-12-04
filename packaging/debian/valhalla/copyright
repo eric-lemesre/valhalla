@@ -3,8 +3,9 @@ Upstream-Name: Valhalla
 Upstream-Contact: https://github.com/valhalla/valhalla/issues
 Source: https://github.com/valhalla/valhalla
 Files-Excluded: third_party/rapidjson/bin/jsonchecker
-Comment: The orig tarball is a snapshot of the el-main branch of a fork of
- Valhalla, with the top-level submodules of third_party/. Nested submodules
+Comment: The orig tarball is a snapshot of Valhalla's master branch, with
+ the top-level submodules of third_party/; debian/patches holds the changes
+ of the packaging. Nested submodules
  (test data, rapidjson's googletest, nanobind's robin_map) are left out: they
  only serve the tests and the Python bindings, both disabled. rapidjson's
  bin/jsonchecker is removed, its JSON license being non-free, hence the +ds

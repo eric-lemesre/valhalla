@@ -26,6 +26,7 @@ Build-Depends:
  pkgconf,
  protobuf-compiler,
  python3,
+ spatialite-bin,
  zlib1g-dev,
 Standards-Version: 4.7.2
 Homepage: https://github.com/valhalla/valhalla

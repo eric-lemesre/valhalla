@@ -1,0 +1,5 @@
+Description: Complete and correct the French (fr-FR) narrative
+ Translate the phrases left in English, correct and polish the wording, and use the feminine
+ and standard ordinals for roundabout exits. The ordinals are proposed separately upstream in
+ https://github.com/valhalla/valhalla/pull/6559.
+Forwarded: https://github.com/valhalla/valhalla/pull/6566
