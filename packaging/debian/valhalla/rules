@@ -1,6 +1,7 @@
 #!/usr/bin/make -f
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+include /usr/share/dpkg/architecture.mk
 
 %:
 	dh $@ --buildsystem=cmake+ninja
@@ -10,12 +11,12 @@ override_dh_auto_configure:
 		-DCMAKE_BUILD_TYPE=Release \
 		-DBUILD_SHARED_LIBS=ON \
 		-DENABLE_CCACHE=OFF \
-		-DENABLE_MAN_PAGES=ON \
 		-DENABLE_PYTHON_BINDINGS=OFF \
 		-DENABLE_SINGLE_FILES_WERROR=OFF \
 		-DENABLE_TESTS=OFF
 
-# valhalla-server's configuration, its data in /var/lib/valhalla, the service on the loopback
+# the man pages of the programs, from their --help; valhalla-server's configuration, its data in
+# /var/lib/valhalla, the service on the loopback
 execute_after_dh_auto_install:
 	install -d debian/tmp/etc/valhalla
 	python3 scripts/valhalla_build_config \
@@ -30,6 +31,7 @@ execute_after_dh_auto_install:
 		--additional-data-elevation /var/lib/valhalla/elevation/ \
 		--httpd-service-listen tcp://127.0.0.1:8002 \
 		> debian/tmp/etc/valhalla/valhalla.json
+	LD_LIBRARY_PATH=debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH) debian/gen-manpages
 
 override_dh_installsystemd:
 	dh_installsystemd --name=valhalla

@@ -7,17 +7,19 @@
 # (upstream, lmsr, comma-separated), in the order of the topics below. Flavour "-" leaves the
 # hunks out of the Debian packages.
 
-man-pages          upstream,lmsr CMakeLists.txt                   ENABLE_MAN_PAGES|HELP2MAN|cxxopts_include_dir
-man-pages          upstream,lmsr cmake/ValhallaManPage.cmake
-man-pages          upstream,lmsr scripts/valhalla_build_timezones
-man-pages          upstream,lmsr src/valhalla_loki_worker.cc
-man-pages          upstream,lmsr src/valhalla_odin_worker.cc
-man-pages          upstream,lmsr src/valhalla_thor_worker.cc
+help-options       upstream,lmsr CMakeLists.txt                   cxxopts_include_dir
+help-options       upstream,lmsr scripts/valhalla_build_timezones
+help-options       upstream,lmsr src/valhalla_loki_worker.cc
+help-options       upstream,lmsr src/valhalla_odin_worker.cc
+help-options       upstream,lmsr src/valhalla_thor_worker.cc
 extract-log-once   lmsr          src/baldr/graphreader.cc
 fr-narrative       lmsr          locales/fr-FR.po
 fr-narrative       lmsr          locales/fr-FR.json
 
-# the RPMs, built by CPack from the branch itself
+# the RPMs, built by CPack from the branch itself; the Debian packages write their man pages in
+# debian/rules
+man-pages          -             CMakeLists.txt                   ENABLE_MAN_PAGES|HELP2MAN
+man-pages          -             cmake/ValhallaManPage.cmake
 rpm                -             CMakeLists.txt                   CPACK
 rpm                -             cmake/CPackConfig.cmake
 rpm                -             src/CMakeLists.txt

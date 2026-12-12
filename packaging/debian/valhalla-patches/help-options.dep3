@@ -1,0 +1,5 @@
+Description: Add --help to the workers and valhalla_build_timezones
+ help2man reads --help and --version: the loki, odin and thor workers only printed a usage line,
+ and valhalla_build_timezones had no help at all. The workers now parse their arguments with
+ cxxopts like the other programs.
+Forwarded: no
