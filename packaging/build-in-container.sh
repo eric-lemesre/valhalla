@@ -13,7 +13,7 @@ packager=${PACKAGER:?maintainer of the packages, "Name <email>"}
 release=${RELEASE:-1}
 snapshot=${SNAPSHOT:-}
 flavour=${FLAVOUR:-lmsr}
-prime_server_version=0.13.1
+prime_server_version=0.13.2
 
 git clone --quiet --depth 1 --branch "$prime_server_version" --recurse-submodules \
   --shallow-submodules https://github.com/kevinkreiser/prime_server /build/prime_server
