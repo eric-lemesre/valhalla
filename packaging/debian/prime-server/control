@@ -20,6 +20,10 @@ Multi-Arch: same
 Depends:
  ${misc:Depends},
  ${shlibs:Depends},
+# 0.14 changes the size of http_request_t without a new soname: a Valhalla
+# built with an older prime_server would crash
+Breaks:
+ libvalhalla3 (<< 3.9.3+git20261224~),
 Description: non-blocking web server API for distributed computing
  prime_server is an HTTP server and a pipeline of workers communicating
  over ZeroMQ, as used by the Valhalla routing services.
