@@ -396,7 +396,7 @@ add_custom_target(test_directories DEPENDS test/data/service)
 set_target_properties(test_directories PROPERTIES FOLDER "Tests")
 
 ## Test run targets
-foreach(test ${tests} ${cost_inline_tests} ${tyr_inline_tests})
+foreach(test ${tests} cost_inline_tests tyr_inline_tests)
   add_custom_command(OUTPUT ${test}.log
     COMMAND ${CMAKE_COMMAND} -E env LOCPATH=${VALHALLA_SOURCE_DIR}/locales bash ${VALHALLA_SOURCE_DIR}/scripts/run_single_test.sh $<TARGET_FILE:${test}>
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
@@ -590,11 +590,11 @@ if(ENABLE_NODE_BINDINGS AND ENABLE_DATA_TOOLS)
 endif()
 
 ## High-level targets
-string(REGEX REPLACE "([^;]+)" "run-\\1" test_targets "${tests};${cost_tests};${tyr_tests};${python_tests};${nodejs_tests}")
+string(REGEX REPLACE "([^;]+)" "run-\\1" test_targets "${tests};cost_inline_tests;tyr_inline_tests;${python_tests};${nodejs_tests}")
 
 add_custom_target(check DEPENDS ${test_targets})
 set_target_properties(check PROPERTIES FOLDER "Tests")
-add_custom_target(tests DEPENDS ${tests} ${cost_tests} ${tyr_tests})
+add_custom_target(tests DEPENDS ${tests} cost_inline_tests tyr_inline_tests)
 set_target_properties(tests PROPERTIES FOLDER "Tests")
 add_subdirectory(gurka)
 add_subdirectory(scripts)
